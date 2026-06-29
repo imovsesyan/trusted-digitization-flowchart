@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trusted Digitization Ceremony Flowchart</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.15.0/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, maxTextSize: 90000, theme: 'base' });
+    </script>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; padding: 20px; background-color: #f9f9f9; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; overflow-x: auto; }
+        h2 { text-align: center; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Trusted Digitization Ceremony Flowchart</h2>
+    <div class="mermaid">
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffffff', 'primaryBorderColor': '#333333', 'lineColor': '#666666', 'fontFamily': 'arial'}}}%%
+flowchart TD
+    classDef source fill:#e8f4f8,stroke:#2b7b9c,stroke-width:2px;
+    classDef transport fill:#fff3e0,stroke:#d38312,stroke-width:2px;
+    classDef lab fill:#e8f8f5,stroke:#2e8b57,stroke-width:2px;
+    classDef audit fill:#fdf2e9,stroke:#b7950b,stroke-width:2px;
+    classDef ai fill:#f4ecf7,stroke:#8e44ad,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef warning fill:#ffebee,stroke:#c0392b,stroke-width:2px;
+
+    subgraph S1 [Source Institution - Archive Custodians]
+        A1([Start: Batch Selected]) --> A2[Define Batch & Create Manifest]
+        A2 --> A3[Prepare Files & Insert Barcode Separators]
+        A3 --> A4[Seal in Transport Container<br/>2-of-3 Smartcard Lock]
+        A4 --> A5[Photograph Seals & Sign Custody Log]
+    end
+
+    subgraph T1 [Transport - Driver & Escort]
+        A5 --> B1[Accept Custody<br/>Verify Container ID & Seals]
+        B1 --> B2[Monitored Transit<br/>GPS Tracked, No Stops]
+    end
+
+    subgraph L1 [Trusted Digitization Lab - ISO 13028 & ISO 14641]
+        B2 --> C1[Lab Receipt<br/>Verify Seals on CCTV]
+        C1 --> C2[Dual-Control Open<br/>Smartcards + PIN]
+        C2 --> C3{Reconcile vs<br/>Manifest?}
+
+        C3 -- No --> C4[Quarantine Batch<br/>Incident Protocol]
+        C4 -. Resolved .-> C3
+
+        C3 -- Yes --> C5[Assign Job ID & Accept Custody]
+
+        C5 --> C6[Operator A: Scan<br/>Enforce Profile, No Self-Approval]
+
+        C6 --> C7[Operator B: Independent QC<br/>Tier 3: 100% Physical vs Digital]
+
+        C7 --> C8{QC Pass?}
+
+        C8 -- No --> C9[Rescan under Dual Control<br/>Versioned, Both Kept]
+        C9 --> C7
+
+        C8 -- Yes --> C10[Hash & Digitally Sign Master<br/>Append-only WORM Storage]
+
+        C10 --> C11[Re-seal Originals in Container<br/>Supervisor Sign-off]
+    end
+
+    subgraph T2 [Transport - Return Leg]
+        C11 --> B3[Return Transit<br/>Apply Same Controls]
+    end
+
+    subgraph S2 [Source Institution - Return]
+        B3 --> A6[Receipt under Camera<br/>Verify & Cut Seals]
+        A6 --> A7[Reconcile Returned Originals]
+        A7 --> A8([End: Originals Stored &<br/>Digital Master Verified])
+    end
+
+    subgraph AI [Real-time AI Monitoring - OPTIONAL PILOT]
+        C6 -. CCTV Feed .-> AI1[Detect Anomalies<br/>Extra page, phone use, lone operator]
+        AI1 -- Alert --> AI2[Alert Supervisor/ISO<br/>Flag Batch & Clip Evidence]
+        AI2 -. Pause Ceremony .-> C4
+    end
+
+    subgraph AUD [Oversight, Audit & Citizen Transparency]
+        C10 -. Log Data .-> D1[Independent Audit<br/>Verify Log Chains & Hash]
+        D1 --> D2[Citizen Portal<br/>Dispute Mechanism for High-Risk]
+        D2 -. Disputed .-> D3[Mandatory Physical vs Digital Check]
+    end
+
+    class A1,A2,A3,A4,A5,A6,A7,A8 source;
+    class B1,B2,B3 transport;
+    class C1,C2,C3,C5,C6,C7,C8,C10,C11 lab;
+    class C4,C9 warning;
+    class D1,D2,D3 audit;
+    class AI1,AI2 ai;
+    </div>
+</div>
+
+</body>
+</html>
